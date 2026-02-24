@@ -1,0 +1,176 @@
+{% extends "base/title_base.html"  %}
+{% block t %}
+    {{ block.super }}
+{% endblock %}
+{% block title  %}
+{% load static %}
+<link type="text/css" rel="stylesheet" href="{% static "css/common.css" %}">
+<link type="text/css" rel="stylesheet" href="{% static "css/index.css" %}">
+<style>
+    .new-songs-wrap {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    .new-songs-header {
+        height: 60px;
+        line-height: 60px;
+        border-bottom: 2px solid #e8e8e8;
+        margin-bottom: 20px;
+    }
+    .new-songs-header h2 {
+        font-size: 22px;
+        color: #333;
+        font-weight: normal;
+        float: left;
+    }
+    .new-songs-count {
+        float: right;
+        font-size: 14px;
+        color: #999;
+    }
+    .new-songs-item {
+        display: flex;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px dashed #f0f0f0;
+    }
+    .new-songs-item .num {
+        width: 50px;
+        height: 80px;
+        line-height: 80px;
+        text-align: center;
+        font-size: 18px;
+        color: #666;
+        font-weight: bold;
+    }
+    .new-songs-item .pic {
+        width: 80px;
+        height: 80px;
+        border-radius: 4px;
+        overflow: hidden;
+        margin: 0 20px;
+    }
+    .new-songs-item .pic img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .new-songs-item .info {
+        flex: 1;
+    }
+    .new-songs-item .info h3 {
+        font-size: 16px;
+        color: #333;
+        margin-bottom: 8px;
+    }
+    .new-songs-item .info h3 a {
+        color: #333;
+        text-decoration: none;
+    }
+    .new-songs-item .info h3 a:hover {
+        color: #cea7d7;
+    }
+    .new-songs-item .info .singer {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 5px;
+    }
+    .new-songs-item .info .album {
+        font-size: 13px;
+        color: #888;
+        margin-bottom: 5px;
+    }
+    .new-songs-item .info .release {
+        font-size: 12px;
+        color: #999;
+    }
+    .new-songs-item .play-btn {
+        width: 100px;
+        text-align: center;
+    }
+    .new-songs-item .play-btn a {
+        display: inline-block;
+        padding: 8px 15px;
+        background-color: #cea7d7;
+        color: #fff;
+        text-decoration: none;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+    .empty-data {
+        text-align: center;
+        padding: 100px 0;
+        color: #999;
+        font-size: 16px;
+    }
+</style>
+</head>
+
+<body class="index">
+	<div class="header">
+		<a href="/" class="logo" title="首页" style="font-size: 24px;line-height: 24px;padding: 15px 0 0 0">基于深度学习的音乐推荐系统</a>
+		<div class="search-box">
+		    <form id="searchForm" action="{% url 'search' 1 %}" method="post" target="_blank">
+		        {% csrf_token %}
+		        <div class="search-keyword">
+		            <input name="kword" type="text" class="keyword" maxlength="120" placeholder="搜索歌曲/歌手/专辑" />
+		        </div>
+		        <input id="subSerch" type="submit" class="search-button" value="搜 索" />
+		    </form>
+		    <div id="suggest" class="search-suggest"></div>
+	  		<div class="search-hot-words">
+				{% for song in search_song  %}
+					<a target="play" href="{% url 'play' song.song.song_id %}" >{{ song.song.song_name }}</a>
+				{% endfor  %}
+	  		</div>
+	  	</div>
+	</div>
+
+	<div class="nav-box">
+	    <div class="nav-box-inner">
+	        <ul class="nav clearfix">
+	            <li><a href="/">首页</a></li>
+	            <li><a href="{% url 'ranking' %}" target="_blank">音乐推荐</a></li>
+	            <li><a href="{% url 'home' 1 %}" target="_blank">用户中心</a></li>
+	            <li><a href="/new/" target="_blank" style="color: #cea7d7;">新歌速递</a></li>
+	        </ul>
+	    </div>
+	</div>
+
+    <div class="new-songs-wrap">
+        <div class="new-songs-header">
+            <h2>新歌速递</h2>
+            <div class="new-songs-count">共收录 {{ songs|length }} 首歌曲（按发行时间倒序）</div>
+            <div style="clear: both;"></div>
+        </div>
+
+        <div class="new-songs-list">
+            {% if songs %}
+                {% for song in songs %}
+                <div class="new-songs-item">
+                    <div class="num">{{ forloop.counter }}</div>
+                    <div class="pic">
+                        <img src="{% static "songImg/" %}{{ song.song_img }}" alt="{{ song.song_name }}">
+                    </div>
+                    <div class="info">
+                        <h3><a target="play" href="{% url 'play' song.song_id %}">{{ song.song_name }}</a></h3>
+                        <div class="singer">歌手：{{ song.song_singer }}</div>
+                        <div class="album">专辑：{{ song.song_album }}</div>
+                        <div class="release">发行时间：{{ song.song_release }} | 语种：{{ song.song_languages }}</div>
+                    </div>
+                    <div class="play-btn">
+                        <a target="play" href="{% url 'play' song.song_id %}">去听听</a>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-data">
+                    暂无新歌数据，请添加歌曲后再试
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+	<script data-main="{% static "js/index.js" %}" src="{% static "js/require.js" %}"></script>
+{% endblock  %}
